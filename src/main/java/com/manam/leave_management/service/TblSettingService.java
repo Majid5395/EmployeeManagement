@@ -84,14 +84,13 @@ public class TblSettingService {
 	    	 throw new EntityNotFoundException("Setting is not found with this id: "+id);
 	     }
 	     TblSettings settings = optionalSetting.get();
-	     tblSettingRepository.findById(settings.getId());
+	     tblSettingRepository.deleteById(settings.getId());
 	     
 	   Map<String,Object> response= new HashMap<String, Object>();
 	   response.put("status", "success");
 	   response.put("message", "Setting deleted successfully");
 	   response.put("id", id);
-	  System.out.println(response+"deleted");
-	     
+	 
 		return ResponseEntity.ok(response);
 	}
 }
