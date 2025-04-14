@@ -11,6 +11,6 @@ public interface TblUserRepository extends JpaRepository<TblUser, Long>  {
 	    TblUser findByLoginId(String loginId);
 	    TblUser findByEmailId(String emailId);
 	    TblUser findByToken(String token);
- 
+        TblUser findByLoginIdAndToken(String loginId,String token);
 
 }

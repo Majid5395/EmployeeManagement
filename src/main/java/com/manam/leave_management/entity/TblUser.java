@@ -63,8 +63,9 @@ public class TblUser {
 	@Column(nullable = false)
 	private UserStatus status;
 	
-//	@OneToMany(fetch = FetchType.LAZY )
-//	private List<TblRole> tblRole;
+	@Column(name = "work_experience")
+	private String experience;
+	
 	
 	  @ManyToMany
 	    @JoinTable(
@@ -79,9 +80,9 @@ public class TblUser {
 	
 	@OneToMany
 	private List<TblBalanceLogs> balanceLogs;
-	@OneToMany
+	@OneToMany(mappedBy = "user")
 	private List<TblRequest> request;
-	@OneToMany
+	@OneToMany(mappedBy = "user")
 	private List<TblBalances> balances;
 	@OneToMany
 	private List<TblAttendance> attendance;
@@ -89,6 +90,8 @@ public class TblUser {
 	private List<TblNotifications> notifications;
 	@OneToMany
 	private List<TblAuditLogs> auditLogs;
+	
+	
 
 	public Long getId() {
 		return id;
@@ -129,15 +132,6 @@ public class TblUser {
 	public void setPassword(String password) {
 		this.password = password;
 	}
-
-//	public List<TblRole> getTblRole() {
-//		return tblRole;
-//	}
-//
-//	public void setTblRole(List<TblRole> tblRole) {
-//		this.tblRole = tblRole;
-//	}
-
 	
 	
 	public String getDesignation() {
@@ -191,17 +185,66 @@ public class TblUser {
 	        this.token = UUID.randomUUID().toString();
 	    }
 
+	public List<TblBalanceLogs> getBalanceLogs() {
+		return balanceLogs;
+	}
+
+	public void setBalanceLogs(List<TblBalanceLogs> balanceLogs) {
+		this.balanceLogs = balanceLogs;
+	}
+
+	public List<TblRequest> getRequest() {
+		return request;
+	}
+
+	public void setRequest(List<TblRequest> request) {
+		this.request = request;
+	}
+
+	public List<TblBalances> getBalances() {
+		return balances;
+	}
+
+	public void setBalances(List<TblBalances> balances) {
+		this.balances = balances;
+	}
+
+	public List<TblAttendance> getAttendance() {
+		return attendance;
+	}
+
+	public void setAttendance(List<TblAttendance> attendance) {
+		this.attendance = attendance;
+	}
+
+	public List<TblNotifications> getNotifications() {
+		return notifications;
+	}
+
+	public void setNotifications(List<TblNotifications> notifications) {
+		this.notifications = notifications;
+	}
+
+	public List<TblAuditLogs> getAuditLogs() {
+		return auditLogs;
+	}
+
+	public void setAuditLogs(List<TblAuditLogs> auditLogs) {
+		this.auditLogs = auditLogs;
+	}
+
+	public String getExperience() {
+		return experience;
+	}
+
+	public void setExperience(String experience) {
+		this.experience = experience;
+	}
+
 	
 	
 	
 	
 
-	// Getters and setters
-
-//	@Override
-//	public String toString() {
-//		return "TblUser [id=" + id + ", loginId=" + loginId + ", emailId=" + emailId + ", name=" + name + ", password="
-//				+ password + ", tblRole=" + tblRole + ", designation=" + designation + ", token=" + token + ", cardNo="
-//				+ cardNo + ", lastUpdatedOn=" + lastUpdatedOn + ", status=" + status + "]";
-//	}
+	
 }

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +45,10 @@ public class TblUserService {
 		user.setPassword(newUser.getPassword());
 		user.setDesignation(newUser.getDesignation());
 		user.setStatus(newUser.getStatus());
+		user.setExperience(newUser.getExperience());
 		user.setLastUpdatedOn(new Date());
+		user.setToken(String.valueOf(UUID.randomUUID()));
+		log.info("UUID is:: "+user.getToken());
 		// set roles
 		Set<TblRole> roles = new HashSet<>();
 		//Set<Long> roleIds = newUser.getRoleIds();
@@ -58,6 +62,7 @@ public class TblUserService {
 		user.setRoles(roles);
 		TblUser savedUser = userRepository.save(user);
 		newUser.setId(savedUser.getId());
+		newUser.setToken(savedUser.getToken());
 		return newUser;
 	}
 
@@ -77,6 +82,7 @@ public class TblUserService {
 		user.setCardNo(updatedUser.getCardNo());
 		user.setStatus(updatedUser.getStatus());
 		user.setLastUpdatedOn(new Date());
+		user.setExperience(updatedUser.getExperience());
 		user.setId(id);
 		
 		Set<TblRole> roles = new HashSet<>();

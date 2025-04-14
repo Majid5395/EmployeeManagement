@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.manam.leave_management.beans.TblUserBean;
+import com.manam.leave_management.configuration.RoleRequired;
 import com.manam.leave_management.service.TblUserService;
 
 @RestController
@@ -19,6 +20,7 @@ public class TblUserController {
 
     // Create a new user
     @PostMapping("/saveuser")
+	@RoleRequired({"ADMIN", "HR"})
     public ResponseEntity<TblUserBean> saveUser(@RequestBody TblUserBean newUser) {
     	System.out.println("Inside user controller");
         TblUserBean savedUser = tblUserService.saveUser(newUser);

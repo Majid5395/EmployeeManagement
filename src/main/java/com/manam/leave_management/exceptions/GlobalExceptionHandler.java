@@ -5,9 +5,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.manam.leave_management.enums.ResponseStatus;
+import com.manam.leave_management.model.ApiResponse;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -15,15 +19,27 @@ import jakarta.persistence.EntityNotFoundException;
 	public class GlobalExceptionHandler {
 
 	    @ExceptionHandler(EntityNotFoundException.class)
-	    public ResponseEntity<Map<String, Object>> handleEntityNotFoundException(EntityNotFoundException ex) {
-	        Map<String, Object> errorResponse = new HashMap<>();
-	        errorResponse.put("status", HttpStatus.NOT_FOUND.value());
-	        errorResponse.put("error", "Not Found");
-	        errorResponse.put("message", ex.getMessage());
-	        errorResponse.put("timestamp", new Date());
-	        errorResponse.put("status description", "Failed");
-	        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+	    public ResponseEntity<ApiResponse<?>> handleEntityNotFoundException(EntityNotFoundException ex) {
+	    	
+	    	return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.builder()
+	    			.status(ResponseStatus.NOT_FOUND.name())
+	    			.statusCode(ResponseStatus.NOT_FOUND.code())
+	    			.statusDesc(ex.getMessage())
+	    			.build());
+
 	    }
+
+	    @ExceptionHandler(AuthenticationFailedException.class)
+	    public ResponseEntity<ApiResponse<Void>> handleAuthenticationFailed(AuthenticationFailedException ex) {
+	        ApiResponse<Void> response = ApiResponse.<Void>builder()
+	                .status(ResponseStatus.UNAUTHORIZED.name())
+	                .statusCode(ResponseStatus.UNAUTHORIZED.code())
+	                .statusDesc(ex.getMessage())
+	                .build();
+
+	        return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+	    }
+	    
 
 	    @ExceptionHandler(Exception.class)
 	    public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {

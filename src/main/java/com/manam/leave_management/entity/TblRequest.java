@@ -1,6 +1,10 @@
 package com.manam.leave_management.entity;
 
 import java.util.Date;
+import java.util.List;
+
+import com.manam.leave_management.enums.Decision;
+import com.manam.leave_management.enums.RequestType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,35 +26,52 @@ public class TblRequest {
 	
 	@Id
 	@GeneratedValue(generator = "tbl_request_seq")
-	@SequenceGenerator(name = "tbl_request_seq", sequenceName = "tbl_request_seq", allocationSize = 1, initialValue=5000)
+	@SequenceGenerator(name = "tbl_request_seq", sequenceName = "tbl_request_seq", allocationSize = 1, initialValue=1)
+	@Column(name = "id", unique = true, nullable = false)
 	private Long id;
+	
+	@Enumerated(EnumType.STRING)
+	@Column(name = "type", nullable = false)
 	private RequestType type;
 	
-	private Long userId;
+	@Column(name = "reason", nullable = false)
 	private String reason;
+	
+	@Column(name = "from_date")
 	private Date fromDate;
+	
+	
+	@Column(name = "to_date")
 	private Date toDate;
+	
+	@Column(name = "attachment")
 	private String attachment;
+	
+	@Enumerated(EnumType.STRING)
+	@Column(name = "decision",nullable = false)
 	private Decision decision;
+	
+	@Column(name = "decidedBy")
 	private Long decidedBy;
-	private Date lastUpdatedOn;
 	
-	public enum RequestType{
-		LEAVE,WFH
-	}
+	@Column(name = "last_updated_on", nullable = false, length= 23)
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date lastUpdatedOn;	
 	
-	public enum Decision{
-		PENDING,REJECTED,APPROVED
-	}
+	@OneToMany(mappedBy = "request")
+	private List<TblBalances> balances;
+	
+	
+	@Column(name="deleted")
+	private boolean deleted;
 
-	@Column(name = "id", unique = true, nullable = false)
 	public Long getId() {
 		return id;
 	}
 	public void setId(Long id) {
 		this.id = id;
 	}
-	@Column(name = "type", nullable = false)
+	
 	public RequestType getType() {
 		return type;
 	}
@@ -58,40 +79,36 @@ public class TblRequest {
 		this.type = type;
 	}
    
-	@Column(name="user_id")
 	@ManyToOne
-	@JoinColumn(name="user_id", nullable=false)
-	public Long getUserId() {
-		return userId;
-	}
-	public void setUserId(Long userId) {
-		this.userId = userId;
-	}
+	@JoinColumn(name = "user_id", nullable = false)
+	private TblUser user;
 	
-	@Column(name = "reason", nullable = false)
 	public String getReason() {
 		return reason;
 	}
-
+	
+	public List<TblBalances> getBalances() {
+		return balances;
+	}
+	public void setBalances(List<TblBalances> balances) {
+		this.balances = balances;
+	}
 	public void setReason(String reason) {
 		this.reason = reason;
 	}
 	
-	@Column(name = "from_date")
 	public Date getFromDate() {
 		return fromDate;
 	}
 	public void setFromDate(Date fromDate) {
 		this.fromDate = fromDate;
 	}
-	@Column(name = "to_date")
 	public Date getToDate() {
 		return toDate;
 	}
 	public void setToDate(Date toDate) {
 		this.toDate = toDate;
 	}
-	@Column(name = "attachment")
 	public String getAttachment() {
 		return attachment;
 	}
@@ -99,8 +116,7 @@ public class TblRequest {
 		this.attachment = attachment;
 	}
 	
-	@Enumerated(EnumType.STRING)
-	@Column(name = "decision")
+	
 	public Decision getDecision() {
 		return decision;
 	}
@@ -108,21 +124,33 @@ public class TblRequest {
 		this.decision = decision;
 	}
 	
-	@Column(name = "decidedBy")
 	public Long getDecidedBy() {
 		return decidedBy;
 	}
 	public void setDecidedBy(Long decidedBy) {
 		this.decidedBy = decidedBy;
 	}
-	 @Column(name = "last_updated_on", nullable = false, length= 23)
-	 @Temporal(TemporalType.TIMESTAMP)
+	
 	public Date getLastUpdatedOn() {
 		return lastUpdatedOn;
 	}
 	public void setLastUpdatedOn(Date lastUpdatedOn) {
 		this.lastUpdatedOn = lastUpdatedOn;
 	}
+	public TblUser getUser() {
+		return user;
+	}
+	public void setUser(TblUser user) {
+		this.user = user;
+	}
+	public boolean isDeleted() {
+		return deleted;
+	}
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
 
+	
+	
 	
 }

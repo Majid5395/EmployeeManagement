@@ -13,6 +13,7 @@ import jakarta.persistence.TemporalType;
 
 @Entity
 @Table(name= "tbl_settings")
+
 public class TblSettings {
 	@Id
 	@GeneratedValue(generator = "tbl_settings_seq")

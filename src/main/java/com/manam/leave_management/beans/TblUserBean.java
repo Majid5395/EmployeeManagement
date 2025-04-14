@@ -9,6 +9,7 @@ import com.manam.leave_management.enums.UserStatus;
 
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class TblUserBean {
@@ -23,6 +24,7 @@ public class TblUserBean {
 	private String cardNo;
 	private UserStatus status;
 	private Date lastUpdatedOn;
+	private String experience;
 	
 	private List<Long> roleIds;   //Set<Tblrole>
 	
@@ -93,17 +95,19 @@ public class TblUserBean {
 	}
 	
 	
-	@Override
-	public String toString() {
-		return "TblUserBean [id=" + id + ", loginId=" + loginId + ", emailId=" + emailId + ", name=" + name
-				+ ", password=" + password + ", designation=" + designation + ", token=" + token + ", cardNo=" + cardNo
-				+ ", status=" + status + ", lastUpdatedOn=" + lastUpdatedOn + ", roleId=" + roleIds + "]";
-	}
 	public List<Long> getRoleIds() {
 		return roleIds;
 	}
 	public void setRoleIds(List<Long> roleIds) {
 		this.roleIds = roleIds;
+	}
+
+	public String getExperience() {
+		return experience;
+	}
+
+	public void setExperience(String experience) {
+		this.experience = experience;
 	}
 	
 	

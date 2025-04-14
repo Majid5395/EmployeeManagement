@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.manam.leave_management.beans.AuthBean;
 import com.manam.leave_management.entity.TblUser;
+import com.manam.leave_management.enums.ResponseStatus;
+import com.manam.leave_management.model.ApiResponse;
 import com.manam.leave_management.service.AuthService;
 
 
@@ -28,7 +30,15 @@ public class AuthController {
 //	    }
 
 	    @PostMapping("/login")
-	    public ResponseEntity<TblUser> login(@RequestBody AuthBean bean) {
-	        return ResponseEntity.ok(authService.login(bean));
+	    public ResponseEntity<ApiResponse<?>> login(@RequestBody AuthBean bean) {
+	    	
+	    	TblUser res = authService.login(bean);
+	    	
+	        return ResponseEntity.ok(
+	        		ApiResponse.builder()
+	        		.status(ResponseStatus.SUCCESS.name())
+	        		.statusCode(ResponseStatus.SUCCESS.code())
+	        		.data(res).build()
+	        		);
 	    }
 }

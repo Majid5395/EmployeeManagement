@@ -1,13 +1,17 @@
 package com.manam.leave_management.service;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.manam.leave_management.beans.AuthBean;
+import com.manam.leave_management.entity.TblRole;
 import com.manam.leave_management.entity.TblUser;
+import com.manam.leave_management.enums.RoleName;
 import com.manam.leave_management.repository.TblUserRepository;
 
 
@@ -43,10 +47,10 @@ public class AuthService {
 
     public TblUser login(AuthBean bean) {
     	// Get emailId and password from AuthBean
-      String email= bean.getEmailId();
+      String loginId= bean.getLoginId();
       String password = bean.getPassword();
         // Find the user by email
-        TblUser user = userRepository.findByEmailId(email);
+        TblUser user = userRepository.findByLoginId(loginId);
        // checking the user is present or not 
         if (user == null) {
             throw new RuntimeException("Invalid email or password!");
@@ -62,5 +66,34 @@ public class AuthService {
         return userRepository.save(user); // Save the updated user with new token
     }
 
+    
+    
+    // todo: check authentication
+    public boolean isAuthenticated(String loginId, String token) {
+    	TblUser user=userRepository.findByLoginIdAndToken(loginId, token);
+    	if(user!=null) {
+    		return true;
+    	}
+    	return false;
+    }
+
+	public boolean isHrOrAdmin(String loginId) {
+		// TODO Auto-generated method stub
+		TblUser user = userRepository.findByLoginId(loginId);
+		Set<TblRole> roles = user.getRoles();
+		
+		System.out.println("roles found: " + roles);
+		
+		boolean result = false;
+		for (TblRole tblRole : roles) {
+			if(tblRole.getRoleName().equals(RoleName.HR) || tblRole.getRoleName().equals(RoleName.ADMIN)) {
+				System.out.println("matched");
+				result = true;
+			}
+			
+		}
+		
+		return result;
+	}
 
 }

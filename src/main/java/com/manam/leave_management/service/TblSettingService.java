@@ -30,6 +30,7 @@ public class TblSettingService {
 		setting.setLastUpdatedOn(new Date());
 		tblSettingRepository.save(setting);
 		
+		
 		settingBean.setId(setting.getId());
 		
 		return settingBean;
@@ -57,7 +58,13 @@ public class TblSettingService {
 		return list;
 	}
 
-	public TblSettingBean updateSettings(Long id, TblSettingBean settingBean) {
+	public TblSettingBean updateSettings( TblSettingBean settingBean) {
+		
+		Long id = settingBean.getId();
+		
+		if(id == null) {
+			 throw new EntityNotFoundException("Setting id is null");
+		}
 		// using the repo findbyid by passing id and put into optionalSetting
 		  Optional<TblSettings> optionalSetting = tblSettingRepository.findById(id);
 		// checking the holiday is present or not 
@@ -77,20 +84,17 @@ public class TblSettingService {
 		return settingBean;
 	}
 
-	public ResponseEntity<Map<String, Object>> deleteSetting(Long id) {
+	
+	// todo
+	public void deleteSetting(TblSettingBean payload) {
+		Long id = payload.getId();
 	     Optional<TblSettings> optionalSetting = tblSettingRepository.findById(id);
 	     
 	     if(!optionalSetting.isPresent()) {
-	    	 throw new EntityNotFoundException("Setting is not found with this id: "+id);
+	    	 throw new EntityNotFoundException("Setting is not found with this id: "+payload);
 	     }
 	     TblSettings settings = optionalSetting.get();
 	     tblSettingRepository.deleteById(settings.getId());
 	     
-	   Map<String,Object> response= new HashMap<String, Object>();
-	   response.put("status", "success");
-	   response.put("message", "Setting deleted successfully");
-	   response.put("id", id);
-	 
-		return ResponseEntity.ok(response);
 	}
 }

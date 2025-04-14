@@ -14,87 +14,121 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
-@Entity
-@Table(name= "tbl_balances")
-public class TblBalances {
-	
-	@Id
-	@GeneratedValue(generator = "tbl_balances_seq")
-	@SequenceGenerator(name = "tbl_balances_seq", sequenceName = "tbl_balances_seq", allocationSize = 1, initialValue=5000)
-	private Long id;
-	private int leaveBalance;
-	private int wfhBalance;
-	private Long tblUser;
-	private int annualLeaveAllocation;
-	private int monthlyWfhAllocation;
-	private Date lastUpdatedOn;
-	private String sign;
-	
 
-	@Column(name = "id", unique = true, nullable = false)
+@Entity
+@Table(name = "tbl_balances")
+public class TblBalances {
+
+    @Id
+    @GeneratedValue(generator = "tbl_balances_seq")
+    @SequenceGenerator(name = "tbl_balances_seq", sequenceName = "tbl_balances_seq", allocationSize = 1, initialValue = 5000)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private TblUser user;
+
+    @ManyToOne
+    @JoinColumn(name = "leave_type_id", nullable = false)
+    private TblLeaveType leaveType;
+
+    @Column(name = "allocated_balance", columnDefinition = "INT DEFAULT 0")
+    private int allocatedBalance;
+
+    @Column(name = "used", columnDefinition = "INT DEFAULT 0")
+    private int used;
+
+    @Column(name = "pending", columnDefinition = "INT DEFAULT 0")
+    private int pending;//number of leave days requested but not yet approved or rejected
+
+    @Column(name = "last_updated_on", nullable = false)
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date lastUpdatedOn;
+
+    @Column(name = "sign", columnDefinition = "TEXT")
+    private String sign;
+
+    @ManyToOne
+    @JoinColumn(name = "request_id")
+    private TblRequest request;
+
 	public Long getId() {
 		return id;
 	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
-	@Column(name = "leave_balance", nullable = false, columnDefinition = "INT DEFAULT 0")
-	public int getLeaveBalance() {
-		return leaveBalance;
+
+	public TblUser getUser() {
+		return user;
 	}
-	public void setLeaveBalance(int leaveBalance) {
-		this.leaveBalance = leaveBalance;
+
+	public void setUser(TblUser user) {
+		this.user = user;
 	}
-	@Column(name = "wfh_balance", nullable = false, columnDefinition = "INT DEFAULT 0")
-	public int getWfhBalance() {
-		return wfhBalance;
+
+	public TblLeaveType getLeaveType() {
+		return leaveType;
 	}
-	public void setWfhBalance(int wfhBalance) {
-		this.wfhBalance = wfhBalance;
+
+	public void setLeaveType(TblLeaveType leaveType) {
+		this.leaveType = leaveType;
 	}
-	@Column(name="user_id")
-	@ManyToOne
-	@JoinColumn(name="user_id", nullable=false)
-	public Long getTblUser() {
-		return tblUser;
+
+	public int getAllocatedBalance() {
+		return allocatedBalance;
 	}
-	public void setTblUser(Long tblUser) {
-		this.tblUser = tblUser;
+
+	public void setAllocatedBalance(int allocatedBalance) {
+		this.allocatedBalance = allocatedBalance;
 	}
-	@Column(columnDefinition = "INT DEFAULT 0")
-	public int getAnnualLeaveAllocation() {
-		return annualLeaveAllocation;
+
+	public int getUsed() {
+		return used;
 	}
-	public void setAnnualLeaveAllocation(int annualLeaveAllocation) {
-		this.annualLeaveAllocation = annualLeaveAllocation;
+
+	public void setUsed(int used) {
+		this.used = used;
 	}
-    @Column(columnDefinition = "INT DEFAULT 0")
-	public int getMonthlyWfhAllocation() {
-		return monthlyWfhAllocation;
+
+	public int getPending() {
+		return pending;
 	}
-	public void setMonthlyWfhAllocation(int monthlyWfhAllocation) {
-		this.monthlyWfhAllocation = monthlyWfhAllocation;
+
+	public void setPending(int pending) {
+		this.pending = pending;
 	}
-	
-	@Column(name = "last_updated_on", nullable = false, length= 23)
-	@Temporal(TemporalType.TIMESTAMP)
+
 	public Date getLastUpdatedOn() {
 		return lastUpdatedOn;
 	}
+
 	public void setLastUpdatedOn(Date lastUpdatedOn) {
 		this.lastUpdatedOn = lastUpdatedOn;
 	}
-	@Column(name= "sign", columnDefinition= "TEXT")
+
 	public String getSign() {
 		return sign;
 	}
+
 	public void setSign(String sign) {
 		this.sign = sign;
 	}
-	@Override
-	public String toString() {
-		return "TblBalances [id=" + id + ", leaveBalance=" + leaveBalance + ", wfhBalance=" + wfhBalance + ", tblUser="
-				+ tblUser + ", annualLeaveAllocation=" + annualLeaveAllocation + ", monthlyWfhAllocation="
-				+ monthlyWfhAllocation + ", lastUpdatedOn=" + lastUpdatedOn + ", sign=" + sign + "]";
+
+	public TblRequest getRequest() {
+		return request;
 	}
+
+	public void setRequest(TblRequest request) {
+		this.request = request;
+	}
+    
+    
 }
+
+
+
+	
+
+
