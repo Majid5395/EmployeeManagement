@@ -84,7 +84,7 @@ public class TblSettingController {
 
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(ApiResponse.builder().status(ResponseStatus.SUCCESS.name())
-						.statusCode(ResponseStatus.SUCCESS.code()).statusDesc("Setting added Success").loginId(loginId)
+						.statusCode(ResponseStatus.SUCCESS.code()).statusDesc(" Get all Setting Success").loginId(loginId)
 						.token(token).data(res).build());
 
 	}

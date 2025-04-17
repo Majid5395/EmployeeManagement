@@ -1,6 +1,8 @@
 package com.manam.leave_management.service;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,9 +60,7 @@ public class TblLeaveRequestService {
 			throw new IllegalArgumentException("No balance record found for this leave type.");
 		}
 
-		int available = existingBalance.getAllocatedBalance() - existingBalance.getUsed()
-				- existingBalance.getPending();
-		if (available < daysRequested) {
+		if (daysRequested > existingBalance.getPending()) {
 			throw new IllegalArgumentException("Insufficient leave balance.");
 		}
 
@@ -87,19 +87,19 @@ public class TblLeaveRequestService {
 		tblLeaveBalanceRepository.save(existingBalance);
 
 		// 8. Create a balance log entry
-		TblBalanceLogs log = new TblBalanceLogs();
-		BalanceType balanceType = BalanceType.valueOf(requestBean.getType().name());
-		log.setType(balanceType);
-		log.setUser(user);
-		log.setTblLeaveType(leaveType);
-		log.setAllocatedBalance(existingBalance.getAllocatedBalance());
-		log.setUsedBalance(existingBalance.getUsed());
-		log.setCarriedOver(0); // Not applicable here
-		log.setDoneBy(user.getId()); // Or admin/system ID if it's not self-requested
-		log.setCreatedOn(new Date());
-		log.setLastUpdatedOn(new Date());
+//		TblBalanceLogs log = new TblBalanceLogs();
+//		BalanceType balanceType = BalanceType.valueOf(requestBean.getType().name());
+//		log.setType(balanceType);
+//		log.setUser(user);
+//		log.setTblLeaveType(leaveType);
+//		log.setAllocatedBalance(existingBalance.getAllocatedBalance());
+//		log.setUsedBalance(existingBalance.getUsed());
+//		log.setCarriedOver(0); // Not applicable here
+//		log.setDoneBy(user.getId()); // Or admin/system ID if it's not self-requested
+//		log.setCreatedOn(new Date());
+//		log.setLastUpdatedOn(new Date());
 
-		tblBalanceLogRepository.save(log);
+//		tblBalanceLogRepository.save(log);
 		// 9. Return result
 		requestBean.setId(savedRequest.getId());
 		return requestBean;
@@ -109,18 +109,17 @@ public class TblLeaveRequestService {
 		long diffInMillies = to.getTime() - from.getTime();
 		return (int) (diffInMillies / (1000 * 60 * 60 * 24)) + 1;
 	}
-	
-	public TblRequestLeaveBean decideLeaveRequest2(TblRequestLeaveBean requestBean) throws Exception {
+
+	public TblRequestLeaveBean decideLeaveRequest2(TblRequestLeaveBean requestBean, String loginId) throws Exception {
 		// Validate inputs
-		
 
 		// 1. Fetch leave request
-		TblRequest request = requestLeaveRepository.findById(requestBean.getId())
-				.orElseThrow(() -> new EntityNotFoundException("Leave request with ID " + requestBean.getId() + " not found."));
+		TblRequest request = requestLeaveRepository.findById(requestBean.getId()).orElseThrow(
+				() -> new EntityNotFoundException("Leave request with ID " + requestBean.getId() + " not found."));
 
 		// 2. Check if already processed (Extra Check )
 		if (!request.getDecision().equals(Decision.PENDING)) {
-			
+
 			throw new IllegalStateException("Leave request has already been processed.");
 		}
 
@@ -137,78 +136,72 @@ public class TblLeaveRequestService {
 		if (balance == null) {
 			throw new EntityNotFoundException("Leave balance not found for user.");
 		}
-		
+
 		// Check Decision
-		if(requestBean.getDecision() == Decision.APPROVED) {
-			
+		if (requestBean.getDecision() == Decision.APPROVED) {
+
 			// 4. Calculate number of days
 			int days = calculateDays(request.getFromDate(), request.getToDate());
-			
+
 			// check if user have enogh balance or not
-			if(days > balance.getPending()) {
+			if (days > balance.getPending()) {
 				throw new Exception("Does not have sufficent balance.");
 			}
-			
+
 			// UPDATE bALANCE
-			balance.setUsed(balance.getUsed() + days);//leave used now
+			balance.setUsed(balance.getUsed() + days);// leave used now
 			balance.setPending(balance.getPending() - days);
 			
+			balance.setLastUpdatedOn(new Date());
 			
+			tblLeaveBalanceRepository.save(balance);
+			
+			
+			// 8. Create balance log ()
+			TblBalanceLogs log = new TblBalanceLogs();
+			log.setType(BalanceType.valueOf(request.getType().name()));
+			log.setUser(user);
+			log.setTblLeaveType(leaveType);
+			log.setAllocatedBalance(balance.getAllocatedBalance());
+			log.setUsedBalance(balance.getUsed());
+			log.setCarriedOver(0);
+			log.setDoneBy(requestBean.getDecidedBy());
+			log.setCreatedOn(new Date());
+			log.setLastUpdatedOn(new Date());
+
+			tblBalanceLogRepository.save(log);
+
 		}
-		
+
 		// set status
 		request.setDecision(requestBean.getDecision());
+
+		// set decision by
 		
-		// set decision by 
-	
-				
-				
-				
-		request.setDecidedBy(requestBean.getDecidedBy());
-		
-		// reason
-		
-		request.setReason(requestBean.getReason());
-		
-		balance.setLastUpdatedOn(new Date());
+		// Fetch the user (for decidedBy) using loginId
+		TblUser decidedByUser = userRepo.findByLoginId(loginId);
+
+		// Set the decidedBy ID
+		request.setDecidedBy(decidedByUser.getId());
 
 		
-		
-		
-
-//		// 5. Update balance
-//		if (requestBean.getDecision() == Decision.APPROVED) {
-//			balance.setUsed(balance.getUsed() + days);//leave used now
-//		}
-		// In both APPROVED and REJECTED, reduce pending
-//		balance.setPending(Math.max(0, balance.getPending() - days)); // Safe guard
-//		balance.setLastUpdatedOn(new Date());
-
-//		// 6. Update request
-//		TblUser decider = userRepo.findById(requestBean.getDecidedBy())
-//				.orElseThrow(() -> new EntityNotFoundException("Decider not found."));
+		// set decision by
+//		TblUser decidedByUser = userRepo.findById(requestBean.getDecidedBy())
+//		        .orElseThrow(() -> new EntityNotFoundException("DecidedBy user not found with ID: " + requestBean.getDecidedBy()));
+//		request.setDecidedBy(decidedByUser.getName());
 //
-//		request.setDecision(requestBean.getDecision());
-//		request.setDecidedBy(decider.getId());
-//		request.setLastUpdatedOn(new Date());
+
+	//  setDecidedBy(requestBean.getDecidedBy());
+
+		// reason
+
+		request.setReason(requestBean.getReason());
 
 		// 7. Save changes
 		requestLeaveRepository.save(request);
-		tblLeaveBalanceRepository.save(balance);
+		
 
-		// 8. Create balance log (nice)
-		TblBalanceLogs log = new TblBalanceLogs();
-		log.setType(BalanceType.valueOf(request.getType().name()));
-		log.setUser(user);
-		log.setTblLeaveType(leaveType);
-		log.setAllocatedBalance(balance.getAllocatedBalance());
-		log.setUsedBalance(balance.getUsed());
-		log.setCarriedOver(0);
-		log.setDoneBy(requestBean.getDecidedBy());
-		log.setCreatedOn(new Date());
-		log.setLastUpdatedOn(new Date());
-
-		tblBalanceLogRepository.save(log);
+	
 
 		// 9. Prepare and return response
 		TblRequestLeaveBean responseBean = new TblRequestLeaveBean();
@@ -224,25 +217,130 @@ public class TblLeaveRequestService {
 		return responseBean;
 
 	}
+
 	public void softDeleteRequest(TblRequestLeaveBean payload) {
-		    Long id = payload.getId();
-		    Optional<TblRequest> optionalRequest = requestLeaveRepository.findById(id);
+		Long id = payload.getId();
+		Optional<TblRequest> optionalRequest = requestLeaveRepository.findById(id);
 
-		    if (!optionalRequest.isPresent()) {
-		        throw new EntityNotFoundException("Leave request not found with id: " + id);
-		    }
-
-		    TblRequest request = optionalRequest.get();
-		    request.setDeleted(true);                     
-		    request.setLastUpdatedOn(new Date());         
-		    // Save the updated entity
-		    requestLeaveRepository.save(request);          
+		if (!optionalRequest.isPresent()) {
+			throw new EntityNotFoundException("Leave request not found with id: " + id);
 		}
 
+		TblRequest request = optionalRequest.get();
 		
+		if (!Decision.PENDING.equals(request.getDecision())) {
+			 throw new IllegalStateException("Only PENDING leave  request can be deleted ");
+		
+		 }
+		request.setDeleted(true);
+		request.setLastUpdatedOn(new Date());
+		// Save the updated entity
+		requestLeaveRepository.save(request);
 	}
-	
-	
+
+	public TblRequestLeaveBean updateLeave(TblRequestLeaveBean requestBean) {
+		// 1. Fetch the existing leave request
+		TblRequest existingRequest = requestLeaveRepository.findById(requestBean.getId())
+				.orElseThrow(() -> new EntityNotFoundException("Leave request not found"));
+
+		// 2. Allow update only if decision is still pending
+		if (!Decision.PENDING.equals(existingRequest.getDecision())) {
+			throw new IllegalStateException("Cannot update a leave request that is already processed.");
+		}
+
+		// 3. Fetch the user
+		TblUser user = userRepo.findById(requestBean.getUserId())
+				.orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+		// 4. Fetch leave type
+		TblLeaveType leaveType = leaveTypeRepo.findByName(requestBean.getType().name())
+				.orElseThrow(() -> new EntityNotFoundException("Leave type not found"));
+
+		// 5. Recalculate days
+		int newDaysRequested = calculateDays(requestBean.getFromDate(), requestBean.getToDate());
+		int oldDaysRequested = calculateDays(existingRequest.getFromDate(), existingRequest.getToDate());
+
+		// 6. Fetch existing balance
+		TblBalances existingBalance = tblLeaveBalanceRepository.findByUserIdAndLeaveTypeId(user.getId(),
+				leaveType.getId());
+
+		if (existingBalance == null) {
+			throw new IllegalArgumentException("No balance record found for this leave type.");
+		}
+
+//		    // 7. Recalculate available balance by restoring old pending days
+//		    int available = existingBalance.getAllocatedBalance() - existingBalance.getUsed()
+//		            - (existingBalance.getPending() - oldDaysRequested);
+
+		if (existingBalance.getPending() < newDaysRequested) {
+			throw new IllegalArgumentException("Insufficient leave balance for update.");
+		}
+
+		// 8. Update request fields
+		existingRequest.setFromDate(requestBean.getFromDate());
+		existingRequest.setToDate(requestBean.getToDate());
+		existingRequest.setReason(requestBean.getReason());
+		existingRequest.setType(requestBean.getType());
+		existingRequest.setLastUpdatedOn(new Date());
+
+		TblRequest updatedRequest = requestLeaveRepository.save(existingRequest);
+
+		// 9. Update balance: remove old pending, add new
+		existingBalance.setPending(existingBalance.getPending() - oldDaysRequested + newDaysRequested);
+		existingBalance.setLastUpdatedOn(new Date());
+		tblLeaveBalanceRepository.save(existingBalance);
+
+		// 10. Create a log (optional for updates)
+//		    TblBalanceLogs log = new TblBalanceLogs();
+//		    log.setType(BalanceType.valueOf(requestBean.getType().name()));
+//		    log.setUser(user);
+//		    log.setTblLeaveType(leaveType);
+//		    log.setAllocatedBalance(existingBalance.getAllocatedBalance());
+//		    log.setUsedBalance(existingBalance.getUsed());
+//		    log.setCarriedOver(0);
+//		    log.setDoneBy(user.getId());
+//		    log.setCreatedOn(new Date());
+//		    log.setLastUpdatedOn(new Date());
+
+//		    tblBalanceLogRepository.save(log);
+
+		// 11. Return updated requestBean
+		requestBean.setDecision(updatedRequest.getDecision());
+		requestBean.setId(updatedRequest.getId());
+
+		return requestBean;
+
+	}
+
+	public List<TblRequestLeaveBean> getAllLeaveRequest() {
+		
+		List<TblRequestLeaveBean> list = new ArrayList<TblRequestLeaveBean>();
+		List<TblRequest> requestLeave  =requestLeaveRepository.findAll();
+		for(TblRequest request :requestLeave ) {
+			
+			TblRequestLeaveBean bean= new TblRequestLeaveBean();
+			bean.setUserId(request.getUser().getId());
+			bean.setType(request.getType());
+			bean.setReason(request.getReason());
+			bean.setDecision(request.getDecision());
+			bean.setFromDate(request.getFromDate());
+			bean.setToDate(request.getToDate());
+			bean.setDecidedBy(request.getDecidedBy());
+			bean.setId(request.getId());
+			
+			  // Calculate duration in days
+		    long diffInMillies = request.getToDate().getTime() - request.getFromDate().getTime();
+		    int duration = (int) (diffInMillies / (1000 * 60 * 60 * 24)) + 1;
+		    bean.setDuration(duration);
+			
+			list.add(bean);
+			
+		}
+		
+		return list;
+	}
+
+}
 
 //	public TblRequestLeaveBean decideLeaveRequest(Long requestId, Decision decision, Long decidedById) {
 //		// Validate inputs
@@ -323,11 +421,3 @@ public class TblLeaveRequestService {
 //		return responseBean;
 //
 //	}
-
-	
-	
-	
-
-
-
-

@@ -36,7 +36,8 @@ public class TblHolidayService {
 		return holidayBean;
 	}
 
-	public TblHolidayBean updateHoliday(Long id, TblHolidayBean holidayBean) {
+	public TblHolidayBean updateHoliday( TblHolidayBean holidayBean) {
+		long id = holidayBean.getId();
 		
 		Optional<TblHoliday> optionalHoliday =tblHolidayRepository.findById(id);
 		// checking the holiday is present or not 
@@ -56,7 +57,10 @@ public class TblHolidayService {
 		return holidayBean;
 	}
 
-	public TblHolidayBean getHolidayById(Long id) {
+	public TblHolidayBean fetchHolidayById(TblHolidayBean holidayBean) {
+		
+		long id= holidayBean.getId();
+		
 		Optional<TblHoliday> Optionalholiday =tblHolidayRepository.findById(id);
 		// create a bean because return type is bean
 		TblHolidayBean bean = new TblHolidayBean();
@@ -64,7 +68,9 @@ public class TblHolidayService {
 			throw new EntityNotFoundException("Holiday is not found with this id: "+ id);
 			
 		}
+		
 		else {
+			
 			TblHoliday holiday = Optionalholiday.get();
 			bean.setHolidayName(holiday.getHolidayName());
 			bean.setHolidayDate(holiday.getHolidayDate());
@@ -99,7 +105,9 @@ public class TblHolidayService {
 		return list;
 	}
 
-	public ResponseEntity<Map<String, Object>> deleteHoliday(Long id) {
+	public void deleteHoliday(TblHolidayBean payload) {
+		long id = payload.getId();
+		
 	Optional<TblHoliday> optionalHoliday = tblHolidayRepository.findById(id);
 	
 	if(!optionalHoliday.isPresent()) {
@@ -108,13 +116,7 @@ public class TblHolidayService {
 	}
 	TblHoliday holiday= optionalHoliday.get();
 	tblHolidayRepository.deleteById(holiday.getId());
-		
-	   Map<String, Object> response = new HashMap<>();
-       response.put("status", "success");
-       response.put("message", "User deleted successfully");
-       response.put("UserId", id);
-
-       return ResponseEntity.ok(response);
+	
 	}
 	
 

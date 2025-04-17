@@ -1,23 +1,22 @@
 package com.manam.leave_management.controllers;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+
 import org.springframework.web.bind.annotation.RestController;
 
-import com.manam.leave_management.beans.TblHolidayBean;
+
 import com.manam.leave_management.beans.TblRequestLeaveBean;
-import com.manam.leave_management.beans.TblSettingBean;
-import com.manam.leave_management.configuration.RoleRequired;
-import com.manam.leave_management.entity.TblRequest;
-import com.manam.leave_management.entity.TblUser;
-import com.manam.leave_management.enums.Decision;
+
+
 import com.manam.leave_management.enums.ResponseStatus;
 import com.manam.leave_management.exceptions.AuthenticationFailedException;
 import com.manam.leave_management.model.ApiRequest;
@@ -70,10 +69,11 @@ public class TblRequestLeaveController {
 	@PostMapping("/decide")
 //	@RoleRequired({"ADMIN", "HR"})
 	public ResponseEntity<ApiResponse<?>> decideLeave(@RequestBody ApiRequest<TblRequestLeaveBean> requestBean)
-	        throws AuthenticationFailedException {
+	        throws Exception {
 		System.out.println("inside controller"+ requestBean);
 	    String loginId = requestBean.getLoginId();
 	    String token = requestBean.getToken();
+	    TblRequestLeaveBean payload = requestBean.getPayload();
 
 	    if (!authService.isAuthenticated(loginId, token)) {
 	        throw new AuthenticationFailedException("Invalid loginId or Token");
@@ -84,21 +84,10 @@ public class TblRequestLeaveController {
 	    if(!authService.isHrOrAdmin(loginId)) {
 	    	throw new AuthenticationFailedException("You dont have permission to decide");
 	    }
+	
 	    
-	    // check decided by and logedin user is same
-	   // todo
-	    
-	    
-	    TblRequestLeaveBean decideApplay = null  ;
-	    try {
-
-	    TblRequestLeaveBean payload = requestBean.getPayload();
-	    decideApplay = leaveRequestService.decideLeaveRequest2(payload);
-	    }
-	    catch (Exception e) {
-		e.printStackTrace();
-	    }
-	    
+	    TblRequestLeaveBean decideApplay = leaveRequestService.decideLeaveRequest2(payload, loginId);
+		
 
 	    return ResponseEntity.status(HttpStatus.OK)
 	            .body(ApiResponse.builder()
@@ -145,6 +134,53 @@ public class TblRequestLeaveController {
 	                        .build());
 	    }
 	}
+	
+	
+	@PutMapping("/updateLeave")
 
+	public ResponseEntity<ApiResponse<?>> updateLeave(@RequestBody ApiRequest<TblRequestLeaveBean> requestBean)
+	        throws AuthenticationFailedException {
+	    System.out.println("inside updateLeave controller: " + requestBean);
+	    
+	    String loginId = requestBean.getLoginId();
+	    String token = requestBean.getToken();
+	    
+	    // Check if user is authenticated
+	    if (!authService.isAuthenticated(loginId, token)) {
+	        throw new AuthenticationFailedException("Invalid loginId or Token");
+	    }
 
+	    TblRequestLeaveBean payload = requestBean.getPayload();
+	    TblRequestLeaveBean updatedLeave = leaveRequestService.updateLeave(payload);
+
+	    return ResponseEntity.status(HttpStatus.OK)
+	            .body(ApiResponse.builder()
+	                    .status(ResponseStatus.SUCCESS.name())
+	                    .statusCode(ResponseStatus.SUCCESS.code())
+	                    .statusDesc("Leave request updated successfully")
+	                    .loginId(loginId)
+	                    .token(token)
+	                    .data(updatedLeave)
+	                    .build());
+	}
+	@PostMapping("/allRequest")
+	public ResponseEntity<ApiResponse<?>> getAllRequest(@RequestBody ApiRequest<TblRequestLeaveBean> requestBean)
+            throws AuthenticationFailedException{
+		System.out.println("inside getAllRequst controller "+ requestBean);
+		
+		String loginId= requestBean.getLoginId();
+		String token= requestBean.getToken();
+		
+		// check if the user is Authenticated 
+		
+		if(!authService.isAuthenticated(loginId, token)) {
+			throw new AuthenticationFailedException("Invalid loginId or token");
+		}
+		List<TblRequestLeaveBean> allLeave = leaveRequestService.getAllLeaveRequest();
+		
+		return ResponseEntity.status(HttpStatus.OK)
+				.body(ApiResponse.builder().status(ResponseStatus.SUCCESS.name())
+						.statusCode(ResponseStatus.SUCCESS.code()).statusDesc("Request added Success").loginId(loginId)
+						.token(token).data(allLeave).build());
+	}
 }

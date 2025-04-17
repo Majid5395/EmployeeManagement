@@ -63,7 +63,7 @@ public class TblRequest {
 	
 	
 	@Column(name="deleted")
-	private boolean deleted;
+	private Boolean deleted;
 
 	public Long getId() {
 		return id;
@@ -143,7 +143,7 @@ public class TblRequest {
 	public void setUser(TblUser user) {
 		this.user = user;
 	}
-	public boolean isDeleted() {
+	public Boolean isDeleted() {
 		return deleted;
 	}
 	public void setDeleted(boolean deleted) {

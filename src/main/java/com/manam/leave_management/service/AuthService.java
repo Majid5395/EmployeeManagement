@@ -12,6 +12,7 @@ import com.manam.leave_management.beans.AuthBean;
 import com.manam.leave_management.entity.TblRole;
 import com.manam.leave_management.entity.TblUser;
 import com.manam.leave_management.enums.RoleName;
+import com.manam.leave_management.exceptions.AuthenticationFailedException;
 import com.manam.leave_management.repository.TblUserRepository;
 
 
@@ -53,12 +54,12 @@ public class AuthService {
         TblUser user = userRepository.findByLoginId(loginId);
        // checking the user is present or not 
         if (user == null) {
-            throw new RuntimeException("Invalid email or password!");
+            throw new AuthenticationFailedException("Invalid email or password!");
         }
 
         // Directly compare the provided password with the stored password (without encryption)
         if (!password.equals(user.getPassword())) {
-            throw new RuntimeException("Invalid email or password!");
+            throw new AuthenticationFailedException("Invalid email or password!");
         }
 
         // Generate new token after successful login

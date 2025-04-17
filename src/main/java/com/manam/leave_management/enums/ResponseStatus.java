@@ -17,7 +17,9 @@ public enum ResponseStatus {
     VALIDATION_ERROR("422", "Validation failed"),
 
     // Server errors
-    SERVER_ERROR("500", "Internal server error");
+    SERVER_ERROR("500", "Internal server error"),
+	ALREADY_REPORTED("500","Already Reported");
+	
 
 
     private final String code;

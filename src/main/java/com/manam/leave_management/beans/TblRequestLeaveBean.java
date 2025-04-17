@@ -14,6 +14,7 @@ public class TblRequestLeaveBean {
 	private Date toDate;
 	private Decision decision;
 	private Long decidedBy;
+	private int duration;
 	
 	public Long getId() {
 		return id;
@@ -64,10 +65,21 @@ public class TblRequestLeaveBean {
 	public void setDecidedBy(Long decidedBy) {
 		this.decidedBy = decidedBy;
 	}
+	public int getDuration() {
+		return duration;
+	}
+	public void setDuration(int duration) {
+		this.duration = duration;
+	}
 	@Override
 	public String toString() {
-		return "TblRequestLeaveBean [type=" + type + ", userId=" + userId + ", reason=" + reason + ", fromDate="
-				+ fromDate + ", toDate=" + toDate + ", decision=" + decision + "]";
+		return "TblRequestLeaveBean [id=" + id + ", type=" + type + ", userId=" + userId + ", reason=" + reason
+				+ ", fromDate=" + fromDate + ", toDate=" + toDate + ", decision=" + decision + ", decidedBy="
+				+ decidedBy + ", duration=" + duration + ", getId()=" + getId() + ", getType()=" + getType()
+				+ ", getUserId()=" + getUserId() + ", getReason()=" + getReason() + ", getFromDate()=" + getFromDate()
+				+ ", getToDate()=" + getToDate() + ", getDecision()=" + getDecision() + ", getDecidedBy()="
+				+ getDecidedBy() + ", getDuration()=" + getDuration() + ", getClass()=" + getClass() + ", hashCode()="
+				+ hashCode() + ", toString()=" + super.toString() + "]";
 	}
-	
+
 }

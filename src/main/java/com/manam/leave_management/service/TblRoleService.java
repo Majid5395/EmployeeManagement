@@ -42,15 +42,19 @@ public class TblRoleService {
 	}
 
 
-	public TblRoleBean updateRole(Long id, TblRoleBean payload) {
+	public TblRoleBean updateRole( TblRoleBean roleBean) {
+		long id = roleBean.getId();
+		
 	     Optional<TblRole> roleOpt = tblRoleRepository.findById(id);
 	     
 	     if(!roleOpt.isPresent()) {
 	    	 throw new EntityNotFoundException("Role not found for ID" + id);
 	    	 
 	     }
+	     
+	     
 	          TblRole role = roleOpt.get() ;
-	         role.setRoleName(payload.getRoleName());
+	         role.setRoleName(roleBean.getRoleName());
 	         TblRole updatedRole =  tblRoleRepository.save(role);
 	         
 	         TblRoleBean response = new TblRoleBean();
@@ -61,7 +65,9 @@ public class TblRoleService {
 	}
 
 
-	public boolean deleteRole(Long id) {
+	public boolean deleteRole(TblRoleBean payload) {
+		
+		long id = payload.getId();
 		// Check if role exists
 		Optional<TblRole> roleOpt = tblRoleRepository.findById(id);
 		if (!roleOpt.isPresent()) {

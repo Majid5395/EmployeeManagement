@@ -28,6 +28,17 @@ import jakarta.persistence.EntityNotFoundException;
 	    			.build());
 
 	    }
+	    
+	    @ExceptionHandler(IllegalStateException.class)
+	    public ResponseEntity<ApiResponse<?>> handleIllegalStateException(IllegalStateException ex) {
+	    	
+	    	return ResponseEntity.status(HttpStatus.ALREADY_REPORTED).body(ApiResponse.builder()
+	    			.status(ResponseStatus.ALREADY_REPORTED.name())
+	    			.statusCode(ResponseStatus.ALREADY_REPORTED.code())
+	    			.statusDesc(ex.getMessage())
+	    			.build());
+
+	    }
 
 	    @ExceptionHandler(AuthenticationFailedException.class)
 	    public ResponseEntity<ApiResponse<Void>> handleAuthenticationFailed(AuthenticationFailedException ex) {
